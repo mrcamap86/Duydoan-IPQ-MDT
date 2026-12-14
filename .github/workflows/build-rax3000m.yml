@@ -234,6 +234,14 @@ jobs:
             echo "::error::luci-app-doanduy-modem bi drop khoi .config"
             exit 1
           }
+          if [ "${{ inputs.with_passwall }}" = "true" ]; then
+            for req in CONFIG_PACKAGE_luci-app-passwall2=y CONFIG_PACKAGE_sing-box=y; do
+              grep -q "^${req}$" .config || {
+                echo "::error::${req} bi drop khoi .config — feed passwall2 chua san sang tren nhanh nay"
+                exit 1
+              }
+            done
+          fi
 
       - name: Inject common kmods (best effort)
         continue-on-error: true
