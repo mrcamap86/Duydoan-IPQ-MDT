@@ -243,9 +243,21 @@ jobs:
             done
           fi
 
-      - name: Inject common kmods (best effort)
-        continue-on-error: true
-        run: bash .github/scripts/inject-common-kmods.sh .config --skip-flash-guard
+      - name: Inject common kmods + re-run defconfig
+        run: |
+          set -euo pipefail
+          bash .github/scripts/inject-common-kmods.sh .config --skip-flash-guard || true
+          # QUAN TRONG: phai chay lai defconfig SAU khi inject, de cac KCONFIG
+          # (vd. CONFIG_I2C_GPIO) duoc bat va module that su duoc build.
+          make defconfig
+          echo "=== kiem tra kmod quan trong ==="
+          for p in kmod-usb-serial-option kmod-usb-net-rndis kmod-usb-net-qmi-wwan kmod-mhi-bus kmod-mtk-t7xx; do
+            if grep -q "^CONFIG_PACKAGE_${p}=y$" .config; then
+              echo "  [kept] $p"
+            else
+              echo "  [dropped] $p (se duoc kiem tra o buoc build)"
+            fi
+          done
 
       - name: Download package sources
         run: |
